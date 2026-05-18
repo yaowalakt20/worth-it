@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Worth It</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg:#f6f3ee; --white:#ffffff; --sand:#e8e0d2; --sand2:#d4c9b8;
+  --warm:#9b7355; --deep:#28201a; --muted:#9a8a7c; --accent:#bf7a50;
+  --green:#4e8a68; --red:#a05252; --yellow:#b8923a; --r:13px;
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+html,body{height:100%;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--deep);min-height:100vh;padding-bottom:calc(64px + var(--safe-bottom));-webkit-text-size-adjust:100%;}
+
+/* NAV */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--white);border-top:1px solid var(--sand);display:flex;padding-bottom:var(--safe-bottom);z-index:200;}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 4px 8px;background:none;border:none;font-family:'DM Sans',sans-serif;color:var(--muted);cursor:pointer;transition:color .15s;gap:3px;}
+.nav-icon{font-size:1.2rem;line-height:1;}
+.nav-label{font-size:.6rem;font-weight:500;letter-spacing:.05em;text-transform:uppercase;}
+.nav-btn.active{color:var(--accent);}
+
+/* PANELS */
+.panel{display:none;} .panel.active{display:block;}
+
+/* HEADERS */
+.page-header{background:var(--white);border-bottom:1px solid var(--sand);padding:16px 16px 13px;}
+.page-header h1{font-family:'Lora',serif;font-size:1.45rem;font-weight:600;}
+.page-header h1 em{color:var(--accent);font-style:italic;}
+.page-header p{font-size:.7rem;color:var(--muted);margin-top:3px;}
+
+/* INCOME BAR */
+.income-bar{background:var(--bg);border-bottom:1px solid var(--sand);padding:9px 16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.income-bar label{font-size:.65rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;white-space:nowrap;}
+.income-rate{font-size:.78rem;font-weight:500;color:var(--accent);white-space:nowrap;margin-left:auto;}
+
+/* FORMS */
+.main{padding:13px 16px;max-width:680px;margin:0 auto;}
+.card{background:var(--white);border-radius:var(--r);border:1px solid var(--sand);padding:16px;margin-bottom:12px;}
+.card-title{font-size:.62rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:13px;}
+.field{margin-bottom:11px;} .field:last-child{margin-bottom:0;}
+.field label{display:block;font-size:.7rem;font-weight:500;color:var(--warm);margin-bottom:4px;}
+.hint{font-size:.65rem;color:var(--muted);margin-top:3px;}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.r3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+
+.iw{display:flex;align-items:center;border:1.5px solid var(--sand);border-radius:9px;background:var(--bg);overflow:hidden;transition:border-color .2s;}
+.iw:focus-within{border-color:var(--accent);}
+.iw .pre{padding:0 9px;font-size:.72rem;color:var(--muted);background:var(--sand);height:40px;display:flex;align-items:center;white-space:nowrap;font-weight:500;}
+.iw input,.iw select{flex:1;border:none;background:transparent;padding:0 11px;height:40px;font-size:.87rem;font-family:'DM Sans',sans-serif;color:var(--deep);outline:none;width:100%;}
+
+.btn-primary{width:100%;padding:13px;background:var(--accent);color:white;border:none;border-radius:10px;font-size:.88rem;font-family:'DM Sans',sans-serif;font-weight:500;cursor:pointer;transition:background .15s;}
+.btn-primary:active{opacity:.85;}
+.btn-ghost{width:100%;padding:11px;border:1.5px solid var(--sand2);border-radius:10px;background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:.78rem;cursor:pointer;transition:all .15s;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:6px;}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent);}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.empty-state{text-align:center;padding:36px 20px;color:var(--muted);}
+.empty-state .ei{font-size:2rem;margin-bottom:10px;}
+.empty-state p{font-size:.8rem;line-height:1.7;}
+
+/* ── COMPARE ── */
+.product-card{background:var(--white);border-radius:var(--r);border:1.5px solid var(--sand);margin-bottom:10px;overflow:hidden;}
+.product-head{background:var(--sand);padding:10px 14px;display:flex;align-items:center;gap:8px;}
+.pnum{width:22px;height:22px;border-radius:50%;background:var(--accent);color:white;font-size:.7rem;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.product-head input{flex:1;border:none;background:transparent;font-family:'DM Sans',sans-serif;font-size:.87rem;font-weight:500;color:var(--deep);outline:none;}
+.product-head input::placeholder{color:var(--muted);font-weight:400;}
+.remove-btn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:.9rem;padding:2px 4px;margin-left:auto;}
+.remove-btn:hover{color:var(--red);}
+.product-body{padding:13px;}
+.pf{margin-bottom:10px;} .pf:last-child{margin-bottom:0;}
+.pf label{display:block;font-size:.67rem;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px;}
+
+.add-option-btn{width:100%;padding:11px;border:1.5px dashed var(--sand2);border-radius:var(--r);background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:.78rem;cursor:pointer;transition:all .2s;margin-bottom:12px;}
+.add-option-btn:hover{border-color:var(--accent);color:var(--accent);}
+
+.compare-out{display:none;animation:fadeUp .35s ease;} .compare-out.show{display:block;}
+.winner-banner{background:var(--deep);color:white;border-radius:var(--r);padding:18px;text-align:center;margin-bottom:12px;}
+.wb-label{font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:5px;}
+.wb-name{font-family:'Lora',serif;font-size:1.7rem;color:#e8b98a;font-weight:600;}
+.wb-sub{font-size:.73rem;color:rgba(255,255,255,.5);margin-top:4px;}
+
+.compare-table{background:var(--white);border-radius:var(--r);border:1px solid var(--sand);overflow-x:auto;margin-bottom:12px;}
+.ct{display:grid;border-bottom:1px solid var(--sand);}
+.ct:last-child{border-bottom:none;}
+.ct-lbl{padding:10px 12px;font-size:.66rem;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;background:var(--bg);display:flex;align-items:center;}
+.ct-val{padding:10px 12px;font-size:.84rem;color:var(--deep);border-left:1px solid var(--sand);display:flex;align-items:center;word-break:break-word;}
+.ct-val.best{background:#edf7f2;color:var(--green);font-weight:600;}
+.ct-val.worst{color:var(--red);}
+
+.verdict-card{background:var(--sand);border-radius:var(--r);padding:13px 15px;font-size:.82rem;line-height:1.7;margin-bottom:12px;}
+.verdict-card strong{color:var(--accent);}
+
+/* toggle pills */
+.tpills{display:flex;gap:6px;flex-wrap:wrap;}
+.tpill{padding:5px 12px;border-radius:20px;border:1.5px solid var(--sand);background:var(--bg);font-size:.72rem;font-family:'DM Sans',sans-serif;color:var(--muted);cursor:pointer;transition:all .15s;}
+.tpill.on{background:var(--accent);border-color:var(--accent);color:white;font-weight:500;}
+
+/* ── WORTH LOG ── */
+.star{font-size:1.2rem;cursor:pointer;color:var(--sand2);transition:color .15s;padding:3px;}
+.star.on{color:#d4a030;}
+.log-card{background:var(--white);border-radius:var(--r);border:1px solid var(--sand);padding:15px;margin-bottom:10px;animation:fadeUp .25s ease;}
+.log-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:7px;}
+.log-name{font-family:'Lora',serif;font-size:1.05rem;font-weight:600;}
+.log-price{font-size:.72rem;color:var(--muted);margin-top:2px;}
+.badge{font-size:.6rem;font-weight:600;padding:3px 9px;border-radius:20px;text-transform:uppercase;letter-spacing:.06em;flex-shrink:0;}
+.badge.worth{background:#e5f5ed;color:var(--green);}
+.badge.meh{background:#fdf5e6;color:var(--yellow);}
+.badge.regret{background:#fce8e8;color:var(--red);}
+.log-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:9px;}
+.lm{background:var(--bg);border-radius:8px;padding:8px;text-align:center;}
+.lm-val{font-size:.86rem;font-weight:600;}
+.lm-lbl{font-size:.58rem;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-top:2px;}
+.log-note{font-size:.73rem;color:var(--muted);line-height:1.6;margin-top:9px;border-top:1px solid var(--sand);padding-top:9px;}
+.del-btn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:.8rem;padding:2px 4px;}
+.del-btn:hover{color:var(--red);}
+
+/* ── BUDGET ── */
+.month-bar{background:var(--white);border-bottom:1px solid var(--sand);padding:8px 16px;display:flex;align-items:center;gap:10px;}
+.month-bar label{font-size:.65rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;}
+.month-bar select{border:none;background:transparent;font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:500;color:var(--deep);outline:none;cursor:pointer;flex:1;}
+
+.budget-wrap{background:var(--white);border-bottom:1px solid var(--sand);padding:13px 16px;}
+.budget-top{display:flex;align-items:center;gap:8px;margin-bottom:9px;flex-wrap:wrap;}
+.budget-top label{font-size:.65rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;white-space:nowrap;}
+.bstatus{font-size:.8rem;font-weight:600;margin-left:auto;white-space:nowrap;}
+.bstatus.ok{color:var(--green);} .bstatus.warn{color:var(--yellow);} .bstatus.over{color:var(--red);}
+.prog-track{height:7px;background:var(--sand);border-radius:4px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:4px;background:var(--green);transition:width .5s,background .3s;}
+.prog-fill.warn{background:var(--yellow);} .prog-fill.over{background:var(--red);}
+.budget-sub{display:flex;justify-content:space-between;margin-top:5px;font-size:.7rem;color:var(--muted);}
+.bspent{font-weight:600;} .bspent.ok{color:var(--green);} .bspent.warn{color:var(--yellow);} .bspent.over{color:var(--red);}
+
+.cat-scroll{display:flex;gap:6px;padding:9px 16px;overflow-x:auto;scrollbar-width:none;background:var(--white);border-bottom:1px solid var(--sand);}
+.cat-scroll::-webkit-scrollbar{display:none;}
+.cat-pill{padding:5px 12px;border-radius:20px;font-size:.7rem;font-weight:500;border:1.5px solid var(--sand);background:var(--bg);color:var(--muted);cursor:pointer;white-space:nowrap;transition:all .15s;flex-shrink:0;}
+.cat-pill.active{color:white;border-color:transparent;}
+.cat-pill[data-c="all"].active{background:var(--deep);}
+.cat-pill[data-c="skincare"].active{background:#c07a8a;}
+.cat-pill[data-c="supplements"].active{background:#7a9b60;}
+.cat-pill[data-c="food"].active{background:#c09a40;}
+.cat-pill[data-c="fitness"].active{background:#5a8ab0;}
+.cat-pill[data-c="wellness"].active{background:#9a7ac0;}
+.cat-pill[data-c="household"].active{background:#8a9a70;}
+.cat-pill[data-c="other"].active{background:#9a8a7a;}
+
+.alert-banner{display:none;margin:0 0 12px;padding:11px 14px;border-radius:var(--r);font-size:.78rem;line-height:1.6;}
+.alert-banner.warn{display:block;background:#fdf5e6;border:1px solid #e8c870;color:#7a5a10;}
+.alert-banner.over{display:block;background:#fce8e8;border:1px solid #e09090;color:#7a2020;}
+
+.summary-row{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-bottom:12px;}
+.sum-card{background:var(--white);border-radius:var(--r);border:1px solid var(--sand);padding:12px 13px;}
+.sum-card .sc-lbl{font-size:.6rem;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:3px;}
+.sum-card .sc-val{font-family:'Lora',serif;font-size:1.25rem;font-weight:600;}
+.sum-card .sc-sub{font-size:.67rem;color:var(--muted);margin-top:2px;}
+
+.cat-breakdown{background:var(--white);border-radius:var(--r);border:1px solid var(--sand);padding:15px;margin-bottom:12px;}
+.cb-title{font-size:.62rem;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:11px;}
+.cb-row{display:flex;align-items:center;gap:8px;margin-bottom:9px;}
+.cb-row:last-child{margin-bottom:0;}
+.cb-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.cb-name{font-size:.78rem;flex:1;}
+.cb-bar{flex:2;height:5px;background:var(--sand);border-radius:3px;overflow:hidden;}
+.cb-fill{height:100%;border-radius:3px;}
+.cb-amt{font-size:.78rem;font-weight:500;white-space:nowrap;min-width:62px;text-align:right;}
+
+.items-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;}
+.items-title{font-size:.62rem;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);}
+.btn-add-item{display:flex;align-items:center;gap:4px;padding:6px 12px;border-radius:8px;background:var(--accent);color:white;border:none;font-family:'DM Sans',sans-serif;font-size:.7rem;font-weight:500;cursor:pointer;}
+
+.item-card{background:var(--white);border-radius:var(--r);border:1px solid var(--sand);margin-bottom:10px;overflow:hidden;}
+.item-card.editing{border-color:var(--accent);}
+.item-row{display:flex;align-items:center;padding:11px 12px;gap:9px;cursor:pointer;}
+.item-stripe{width:3px;height:32px;border-radius:2px;flex-shrink:0;}
+.item-info{flex:1;min-width:0;}
+.item-name-t{font-size:.84rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.item-meta-t{font-size:.65rem;color:var(--muted);margin-top:1px;}
+.item-cost{text-align:right;flex-shrink:0;}
+.item-cost-val{font-size:.9rem;font-weight:600;}
+.item-cost-lbl{font-size:.57rem;color:var(--muted);}
+.icon-btn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:.8rem;padding:3px 5px;}
+.icon-btn.del:hover{color:var(--red);}
+
+.item-form{display:none;padding:12px 14px;border-top:1px solid var(--sand);background:var(--bg);}
+.item-form.open{display:block;}
+.type-toggle{display:flex;border-radius:8px;overflow:hidden;border:1.5px solid var(--sand2);margin-bottom:9px;}
+.type-btn{flex:1;padding:8px 5px;background:var(--white);border:none;font-family:'DM Sans',sans-serif;font-size:.71rem;color:var(--muted);cursor:pointer;transition:all .15s;border-right:1px solid var(--sand2);line-height:1.3;text-align:center;}
+.type-btn:last-child{border-right:none;}
+.type-btn.active{background:var(--accent);color:white;font-weight:500;}
+.if-save{width:100%;padding:9px;background:var(--deep);color:white;border:none;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:500;cursor:pointer;margin-top:9px;}
+</style>
+</head>
+<body>
+
+<!-- ═══ PANEL 1: COMPARE ═══ -->
+<div class="panel active" id="panel-compare">
+  <div class="page-header">
+    <h1>Compare <em>Options</em></h1>
+    <p>Cost per unit · Cost per day · Best value pick</p>
+  </div>
+  <div class="income-bar">
+    <label>Income/mo</label>
+    <div class="iw" style="max-width:140px"><span class="pre">฿</span><input type="number" id="cmp-income" placeholder="60000" oninput="syncIncome()"></div>
+    <div class="iw" style="max-width:80px"><span class="pre">hrs</span><input type="number" id="cmp-hours" value="8" oninput="syncIncome()"></div>
+    <span class="income-rate" id="rate-display">฿—/hr</span>
+  </div>
+  <div class="main">
+    <div class="card">
+      <div class="card-title">Context</div>
+      <div class="r2">
+        <div class="field"><label>Category</label>
+          <div class="iw"><select id="cmp-cat">
+            <option value="skincare">Skincare</option><option value="supplements">Supplements</option>
+            <option value="food">Food & Drink</option><option value="fitness">Fitness</option>
+            <option value="wellness">Wellness</option><option value="other" selected>Other</option>
+          </select></div>
+        </div>
+        <div class="field"><label>Measuring in</label>
+          <div class="iw"><select id="cmp-unit">
+            <option value="ml">ml (liquid)</option><option value="g">g (weight)</option>
+            <option value="capsule" selected>capsules</option><option value="tablet">tablets</option>
+            <option value="sheet">sheets/pcs</option><option value="serving">servings</option>
+            <option value="use">uses</option><option value="item">items</option>
+          </select></div>
+        </div>
+      </div>
+    </div>
+    <div id="cmp-products"></div>
+    <button class="add-option-btn" onclick="cmpAdd()">+ Add another option</button>
+    <button class="btn-primary" onclick="cmpRun()">Compare →</button>
+    <div class="compare-out" id="cmp-out" style="margin-top:14px"></div>
+  </div>
+</div>
+
+<!-- ═══ PANEL 3: BUDGET ═══ -->
+<div class="panel" id="panel-budget">
+  <div class="page-header">
+    <h1>Monthly <em>Spend</em></h1>
+    <p>True monthly cost of everything that drains quietly</p>
+  </div>
+  <div class="month-bar">
+    <label>Month</label>
+    <select id="bud-month" onchange="budSwitch()"></select>
+  </div>
+  <div class="budget-wrap">
+    <div class="budget-top">
+      <label>Budget limit</label>
+      <div class="iw" style="max-width:150px"><span class="pre">฿</span><input type="number" id="bud-limit" placeholder="5000" oninput="budRender()"></div>
+      <span class="bstatus" id="bud-status"></span>
+    </div>
+    <div class="prog-track"><div class="prog-fill" id="bud-bar" style="width:0%"></div></div>
+    <div class="budget-sub"><span class="bspent" id="bud-spent">฿0 / mo</span><span id="bud-remain"></span></div>
+  </div>
+  <div class="cat-scroll">
+    <button class="cat-pill active" data-c="all" onclick="budFilter('all',this)">All</button>
+    <button class="cat-pill" data-c="skincare" onclick="budFilter('skincare',this)">✦ Skincare</button>
+    <button class="cat-pill" data-c="supplements" onclick="budFilter('supplements',this)">◈ Supplements</button>
+    <button class="cat-pill" data-c="food" onclick="budFilter('food',this)">◉ Food</button>
+    <button class="cat-pill" data-c="fitness" onclick="budFilter('fitness',this)">◎ Fitness</button>
+    <button class="cat-pill" data-c="wellness" onclick="budFilter('wellness',this)">◇ Wellness</button>
+    <button class="cat-pill" data-c="household" onclick="budFilter('household',this)">□ Household</button>
+    <button class="cat-pill" data-c="other" onclick="budFilter('other',this)">○ Other</button>
+  </div>
+  <div class="main" style="padding-top:12px">
+    <div class="alert-banner" id="bud-alert"></div>
+    <div class="summary-row" id="bud-summary"></div>
+    <div class="cat-breakdown" id="bud-cats" style="display:none">
+      <div class="cb-title">By Category</div>
+      <div id="bud-cat-rows"></div>
+    </div>
+    <div class="items-header">
+      <div class="items-title" id="bud-list-title">All Items</div>
+      <button class="btn-add-item" onclick="budAdd()">+ Add Item</button>
+    </div>
+    <div id="bud-items"></div>
+    <button class="btn-ghost" onclick="exportBudget()">↓ Export month as CSV</button>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" onclick="switchTab('compare',this)"><span class="nav-icon">⚖️</span><span class="nav-label">Compare</span></button>
+  <button class="nav-btn" onclick="switchTab('budget',this)"><span class="nav-icon">📊</span><span class="nav-label">Budget</span></button>
+</nav>
+
+<script>
+// ── GLOBAL ──
+const CATS={skincare:{label:'Skincare',color:'#c07a8a'},supplements:{label:'Supplements',color:'#7a9b60'},food:{label:'Food & Drink',color:'#c09a40'},fitness:{label:'Fitness',color:'#5a8ab0'},wellness:{label:'Wellness',color:'#9a7ac0'},household:{label:'Household',color:'#8a9a70'},other:{label:'Other',color:'#9a8a7a'}};
+let hourlyRate=0;
+
+function switchTab(name,btn){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  btn.classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function syncIncome(){
+  const inc=parseFloat(document.getElementById('cmp-income').value)||0;
+  const hrs=parseFloat(document.getElementById('cmp-hours').value)||8;
+  hourlyRate=inc>0?inc/(hrs*5*4.3):0;
+  document.getElementById('rate-display').textContent=hourlyRate>0?'฿'+Math.round(hourlyRate)+'/hr':'฿—/hr';
+}
+
+function dlCSV(rows,fn){
+  const csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download=fn+'.csv'; a.click();
+}
+
+// ── COMPARE ──
+let cmpIds=[],cmpC=0;
+
+function cmpAdd(){cmpIds.push('p'+cmpC++);cmpRenderProducts();}
+function cmpRemove(id){cmpIds=cmpIds.filter(p=>p!==id);cmpRenderProducts();document.getElementById('cmp-out').classList.remove('show');}
+
+function cmpRenderProducts(){
+  document.getElementById('cmp-products').innerHTML=cmpIds.map((id,idx)=>`
+    <div class="product-card">
+      <div class="product-head">
+        <div class="pnum">${idx+1}</div>
+        <input type="text" id="cn-${id}" placeholder="Option ${idx+1} name">
+        ${cmpIds.length>1?`<button class="remove-btn" onclick="cmpRemove('${id}')">✕</button>`:''}
+      </div>
+      <div class="product-body">
+        <div class="pf"><label>Price (฿)</label><div class="iw"><span class="pre">฿</span><input type="number" id="cp-${id}" placeholder="0" min="0"></div></div>
+        <div class="r2">
+          <div class="pf"><label>Package size</label><div class="iw"><input type="number" id="cps-${id}" placeholder="e.g. 30" min="0" step="0.1"></div></div>
+          <div class="pf"><label>Unit</label><div class="iw"><select id="cpu-${id}">
+            <option value="ml">ml</option><option value="g">g</option><option value="capsule" selected>capsules</option>
+            <option value="tablet">tablets</option><option value="sheet">sheets</option>
+            <option value="serving">servings</option><option value="use">uses</option><option value="item">items</option>
+          </select></div></div>
+        </div>
+        <div class="r2">
+          <div class="pf"><label>Qty you buy</label><div class="iw"><input type="number" id="cqty-${id}" value="1" min="1" step="1"></div></div>
+          <div class="pf"><label>Lasts (days)</label><div class="iw"><input type="number" id="cd-${id}" placeholder="e.g. 30" min="1"></div></div>
+        </div>
+        <div class="r2">
+          <div class="pf"><label>Pros</label><div class="iw"><input type="text" id="cpros-${id}" placeholder="e.g. clean label"></div></div>
+          <div class="pf"><label>Cons</label><div class="iw"><input type="text" id="ccons-${id}" placeholder="e.g. pricey"></div></div>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function setPill(type,val,id,btn){
+  btn.closest('.tpills').querySelectorAll('.tpill').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  document.getElementById('c'+type+'-'+id).value=val;
+}
+
+function cmpRun(){
+  if(!cmpIds.length)return;
+  const data=cmpIds.map(id=>{
+    const name=document.getElementById('cn-'+id)?.value||('Option '+(cmpIds.indexOf(id)+1));
+    const price=parseFloat(document.getElementById('cp-'+id)?.value)||0;
+    const pkgSz=parseFloat(document.getElementById('cps-'+id)?.value)||0;
+    const qty=parseFloat(document.getElementById('cqty-'+id)?.value)||1;
+    const unit=document.getElementById('cpu-'+id)?.value||'unit';
+    const days=parseFloat(document.getElementById('cd-'+id)?.value)||30;
+    const desire='like';
+    const pros=document.getElementById('cpros-'+id)?.value||'';
+    const cons=document.getElementById('ccons-'+id)?.value||'';
+    const totalUnits=pkgSz*qty;
+    const totalPrice=price*qty;
+    const perUnit=totalUnits>0?totalPrice/totalUnits:null;
+    const perDay=days>0?totalPrice/days:null;
+    const hoursWork=hourlyRate>0?totalPrice/hourlyRate:null;
+    const desireScore={meh:1,like:2,love:3}[desire]||2;
+    const valueScore=(perDay>0?100/perDay:0)+(perUnit>0?10/perUnit:0)+desireScore*5;
+    return{id,name,price,pkgSz,qty,unit,totalUnits,totalPrice,perUnit,perDay,days,hoursWork,desireScore,valueScore,pros,cons};
+  });
+  const bestPrice=data.reduce((a,b)=>a.totalPrice<=b.totalPrice?a:b);
+  const bestPU=data.filter(d=>d.perUnit!==null).reduce((a,b)=>a.perUnit<=b.perUnit?a:b,data[0]);
+  const bestPD=data.filter(d=>d.perDay!==null).reduce((a,b)=>a.perDay<=b.perDay?a:b,data[0]);
+  const bestV=data.reduce((a,b)=>a.valueScore>=b.valueScore?a:b);
+  const col=`grid-template-columns:110px ${data.map(()=>'1fr').join(' ')}`;
+  const dl={meh:'Meh',like:'Like it',love:'Love it ❤️'};
+  const f=(n,d=0)=>n!=null?'฿'+(d?n.toFixed(d):Math.round(n)).toLocaleString():'—';
+
+  // Savings: cheapest/day vs most expensive/day
+  const withPD=data.filter(d=>d.perDay!==null);
+  let savMo=0,savYr=0,savBest=null,savWorst=null;
+  if(withPD.length>=2){
+    const byPD=[...withPD].sort((a,b)=>a.perDay-b.perDay);
+    savBest=byPD[0]; savWorst=byPD[byPD.length-1];
+    savMo=(savWorst.perDay-savBest.perDay)*30.4;
+    savYr=savMo*12;
+  }
+
+  const html=`
+    <div class="winner-banner">
+      <div class="wb-label">Best overall pick</div>
+      <div class="wb-name">${bestV.name}</div>
+      <div class="wb-sub">Highest value score — cost efficiency + desire fit</div>
+      ${savMo>0?`<div style="margin-top:10px;font-size:.8rem;color:#8dd4b0;font-weight:500">
+        ${savBest===bestV?'Choosing this':'Choosing <strong style="color:#8dd4b0">'+savBest.name+'</strong>'} over <strong style="color:#8dd4b0">${savWorst.name}</strong> saves
+        <strong style="color:#8dd4b0">฿${Math.round(savMo).toLocaleString()}/mo</strong> —
+        <strong style="color:#8dd4b0">฿${Math.round(savYr).toLocaleString()} per year</strong>
+      </div>`:''}
+    </div>
+    <div class="compare-table">
+      <div class="ct" style="${col}"><div class="ct-lbl">—</div>${data.map(d=>`<div class="ct-val" style="font-weight:600;font-size:.8rem">${d.name}</div>`).join('')}</div>
+      <div class="ct" style="${col}"><div class="ct-lbl">Total price</div>${data.map(d=>`<div class="ct-val ${d===bestPrice?'best':''}">${f(d.totalPrice)}</div>`).join('')}</div>
+      <div class="ct" style="${col}"><div class="ct-lbl">Pkg size × qty</div>${data.map(d=>`<div class="ct-val">${d.pkgSz>0?d.pkgSz+' '+d.unit+' × '+d.qty:'—'}</div>`).join('')}</div>
+      <div class="ct" style="${col}"><div class="ct-lbl">Total units</div>${data.map(d=>`<div class="ct-val">${d.totalUnits>0?d.totalUnits+' '+d.unit:'—'}</div>`).join('')}</div>
+      <div class="ct" style="${col}"><div class="ct-lbl">Cost / ${data[0]?.unit||'unit'}</div>${data.map(d=>`<div class="ct-val ${d===bestPU?'best':''}">${d.perUnit!=null?'฿'+d.perUnit.toFixed(2):'—'}</div>`).join('')}</div>
+      <div class="ct" style="${col}"><div class="ct-lbl">Lasts</div>${data.map(d=>`<div class="ct-val">${d.days>=30?(d.days/30).toFixed(1)+' mo':d.days+' days'}</div>`).join('')}</div>
+      <div class="ct" style="${col}"><div class="ct-lbl">Cost / day</div>${data.map(d=>`<div class="ct-val ${d===bestPD?'best':d===savWorst&&savMo>0?'worst':''}">${d.perDay!=null?'฿'+d.perDay.toFixed(1):'—'}</div>`).join('')}</div>
+      <div class="ct" style="${col}"><div class="ct-lbl">Cost / month</div>${data.map(d=>`<div class="ct-val ${d===bestPD?'best':d===savWorst&&savMo>0?'worst':''}">${d.perDay!=null?'฿'+Math.round(d.perDay*30.4).toLocaleString():'—'}</div>`).join('')}</div>
+      ${savMo>0?`<div class="ct" style="${col}"><div class="ct-lbl">Saves vs worst</div>${data.map(d=>`<div class="ct-val ${d===savBest?'best':d===savWorst?'worst':''}">${d===savBest?'✓ cheapest':d.perDay!=null?'+฿'+Math.round((d.perDay-savBest.perDay)*30.4).toLocaleString()+'/mo':'—'}</div>`).join('')}</div>
+      <div class="ct" style="${col}"><div class="ct-lbl">Extra per year</div>${data.map(d=>`<div class="ct-val ${d===savBest?'best':d===savWorst?'worst':''}">${d===savBest?'✓ cheapest':d.perDay!=null?'+฿'+Math.round((d.perDay-savBest.perDay)*30.4*12).toLocaleString()+'/yr':'—'}</div>`).join('')}</div>`:''}
+      ${data[0].hoursWork!==null?`<div class="ct" style="${col}"><div class="ct-lbl">Hrs of work</div>${data.map(d=>`<div class="ct-val ${d===bestPrice?'best':''}">${d.hoursWork!=null?d.hoursWork.toFixed(1)+'h':'—'}</div>`).join('')}</div>`:''}
+      <div class="ct" style="${col}"><div class="ct-lbl">Pros</div>${data.map(d=>`<div class="ct-val" style="font-size:.74rem;color:var(--muted)">${d.pros||'—'}</div>`).join('')}</div>
+      <div class="ct" style="${col}"><div class="ct-lbl">Cons</div>${data.map(d=>`<div class="ct-val" style="font-size:.74rem;color:var(--muted)">${d.cons||'—'}</div>`).join('')}</div>
+    </div>
+    <div class="verdict-card">
+      <strong>Bottom line:</strong>
+      ${bestPD?` <strong>${bestPD.name}</strong> is cheapest per day at ฿${bestPD.perDay?.toFixed(1)}/day = ฿${Math.round((bestPD.perDay||0)*30.4).toLocaleString()}/mo.`:''}
+      ${savMo>0?` Choosing it over <strong>${savWorst.name}</strong> saves <strong>฿${Math.round(savMo).toLocaleString()}/mo</strong> — that's <strong>฿${Math.round(savYr).toLocaleString()} per year</strong>.`:''}
+      ${bestPU?` Cheapest per ${bestPU.unit} → <strong>${bestPU.name}</strong> at ฿${bestPU.perUnit?.toFixed(2)}.`:''}
+      ${bestV!==bestPD?` Best overall value (with desire) → <strong>${bestV.name}</strong>.`:''}
+    </div>`;
+
+  const el=document.getElementById('cmp-out');
+  el.innerHTML=html; el.classList.add('show');
+  setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'start'}),100);
+}
+
+// ── BUDGET ──
+let budMonth=mKey(new Date()),budFilter_='all',budEditId=null;
+function mKey(d){return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;}
+function budStore(mk){return'mspend_'+mk;}
+function budBKey(mk){return'mbudget_'+mk;}
+function budLoad(mk){try{return JSON.parse(localStorage.getItem(budStore(mk))||'[]');}catch{return[];}}
+function budSave(mk,it){localStorage.setItem(budStore(mk),JSON.stringify(it));}
+
+function budMonthlyCost(item){
+  const p=parseFloat(item.price)||0;
+  if(item.type==='recurring'){const f=parseFloat(item.freq)||1;const u=item.freqUnit==='weeks'?f/4.3:f;return p/u;}
+  else{const l=parseFloat(item.lifespan)||1;const u=item.lifespanUnit==='years'?l*12:item.lifespanUnit==='weeks'?l/4.3:l;return p/Math.max(u,.1);}
+}
+
+function budBuildMonths(){
+  const sel=document.getElementById('bud-month');sel.innerHTML='';
+  const now=new Date();
+  for(let i=-3;i<=2;i++){const d=new Date(now.getFullYear(),now.getMonth()+i,1);const key=mKey(d);const opt=document.createElement('option');opt.value=key;opt.textContent=d.toLocaleDateString('en-US',{month:'long',year:'numeric'});if(key===budMonth)opt.selected=true;sel.appendChild(opt);}
+}
+
+function budSwitch(){
+  budMonth=document.getElementById('bud-month').value;
+  const b=localStorage.getItem(budBKey(budMonth))||'';
+  document.getElementById('bud-limit').value=b;
+  budRender();
+}
+
+function budRender(){
+  const items=budLoad(budMonth);
+  const limit=parseFloat(document.getElementById('bud-limit').value)||0;
+  if(document.getElementById('bud-limit').value)localStorage.setItem(budBKey(budMonth),document.getElementById('bud-limit').value);
+  const total=items.reduce((s,i)=>s+budMonthlyCost(i),0);
+  const pct=limit>0?Math.min(total/limit*100,100):0;
+  const rem=limit-total;
+  const fill=document.getElementById('bud-bar');
+  const stat=document.getElementById('bud-status');
+  const spent=document.getElementById('bud-spent');
+  const remain=document.getElementById('bud-remain');
+  const alert=document.getElementById('bud-alert');
+  spent.textContent='฿'+Math.round(total).toLocaleString()+' / mo';
+  fill.style.width=pct+'%';
+  if(!limit){fill.className='prog-fill';stat.textContent='';remain.textContent='Set a limit above';alert.className='alert-banner';spent.className='bspent';}
+  else if(total>limit){fill.className='prog-fill over';stat.className='bstatus over';stat.textContent='฿'+Math.round(total-limit).toLocaleString()+' over';remain.textContent='Limit: ฿'+limit.toLocaleString();spent.className='bspent over';alert.className='alert-banner over';alert.innerHTML=`⚠️ <strong>Over by ฿${Math.round(total-limit).toLocaleString()}</strong> — review and cut.`;}
+  else if(pct>=80){fill.className='prog-fill warn';stat.className='bstatus warn';stat.textContent=Math.round(pct)+'% used';remain.textContent='฿'+Math.round(rem).toLocaleString()+' left';spent.className='bspent warn';alert.className='alert-banner warn';alert.innerHTML=`⚡ <strong>Approaching limit</strong> — ฿${Math.round(rem).toLocaleString()} left.`;}
+  else{fill.className='prog-fill';stat.className='bstatus ok';stat.textContent='฿'+Math.round(rem).toLocaleString()+' left';remain.textContent=Math.round(pct)+'% used';spent.className='bspent ok';alert.className='alert-banner';}
+
+  // summary
+  const n=items.length;
+  const catAmts={};items.forEach(i=>{catAmts[i.category]=(catAmts[i.category]||0)+budMonthlyCost(i);});
+  const topC=Object.entries(catAmts).sort((a,b)=>b[1]-a[1])[0];
+  document.getElementById('bud-summary').innerHTML=`
+    <div class="sum-card"><div class="sc-lbl">Monthly Total</div><div class="sc-val">฿${Math.round(total).toLocaleString()}</div><div class="sc-sub">${n} item${n!==1?'s':''}</div></div>
+    <div class="sum-card"><div class="sc-lbl">Daily Cost</div><div class="sc-val">฿${Math.round(total/30.4)}</div><div class="sc-sub">per day avg</div></div>
+    <div class="sum-card"><div class="sc-lbl">Avg / Item</div><div class="sc-val">฿${n>0?Math.round(total/n):0}</div><div class="sc-sub">per month</div></div>
+    <div class="sum-card"><div class="sc-lbl">Top Category</div><div class="sc-val" style="font-size:1rem">${topC?CATS[topC[0]]?.label:'—'}</div><div class="sc-sub">${topC?'฿'+Math.round(topC[1])+'/mo':''}</div></div>`;
+
+  // cat breakdown
+  const sortedC=Object.entries(catAmts).sort((a,b)=>b[1]-a[1]);
+  const bd=document.getElementById('bud-cats');
+  if(!items.length){bd.style.display='none';}
+  else{bd.style.display='block';const maxC=sortedC[0]?.[1]||1;document.getElementById('bud-cat-rows').innerHTML=sortedC.map(([cat,amt])=>{const c=CATS[cat]||CATS.other;return`<div class="cb-row"><div class="cb-dot" style="background:${c.color}"></div><div class="cb-name">${c.label}</div><div class="cb-bar"><div class="cb-fill" style="width:${(amt/maxC*100).toFixed(0)}%;background:${c.color}"></div></div><div class="cb-amt">฿${Math.round(amt).toLocaleString()}<span style="color:var(--muted);font-size:.62rem">/mo</span></div></div>`;}).join('');}
+
+  budRenderItems(items);
+}
+
+function budRenderItems(items){
+  if(!items)items=budLoad(budMonth);
+  const filtered=budFilter_==='all'?items:items.filter(i=>i.category===budFilter_);
+  document.getElementById('bud-list-title').textContent=budFilter_==='all'?`All Items (${items.length})`:`${CATS[budFilter_]?.label} (${filtered.length})`;
+  const el=document.getElementById('bud-items');
+  if(!filtered.length){el.innerHTML=`<div class="empty-state"><div class="ei">🌿</div><p>No items${budFilter_!=='all'?' in this category':''} yet.</p></div>`;return;}
+  const sorted=[...filtered].sort((a,b)=>budMonthlyCost(b)-budMonthlyCost(a));
+  el.innerHTML=sorted.map(item=>{
+    const c=CATS[item.category]||CATS.other;
+    const monthly=budMonthlyCost(item);
+    const isEd=budEditId===item.id;
+    const meta=item.type==='recurring'?`฿${item.price} every ${item.freq} ${item.freqUnit}`:`฿${item.price} · lasts ${item.lifespan} ${item.lifespanUnit}`;
+    return`<div class="item-card ${isEd?'editing':''}" id="bic-${item.id}">
+      <div class="item-row" onclick="budToggleEdit('${item.id}')">
+        <div class="item-stripe" style="background:${c.color}"></div>
+        <div class="item-info"><div class="item-name-t">${item.name||'Unnamed'}</div><div class="item-meta-t">${c.label} · ${meta}</div></div>
+        <div class="item-cost"><div class="item-cost-val">฿${Math.round(monthly).toLocaleString()}</div><div class="item-cost-lbl">/month</div></div>
+        <button class="icon-btn" onclick="event.stopPropagation();budToggleEdit('${item.id}')">✎</button>
+        <button class="icon-btn del" onclick="event.stopPropagation();budDel('${item.id}')">✕</button>
+      </div>
+      <div class="item-form ${isEd?'open':''}" id="bif-${item.id}">${isEd?budForm(item):''}</div>
+    </div>`;}).join('');
+}
+
+function budForm(item){
+  const isRec=item.type==='recurring';
+  return`<div style="display:grid;gap:9px">
+    <div class="r2">
+      <div class="field"><label>Name</label><div class="iw"><input type="text" id="bin-${item.id}" value="${item.name||''}"></div></div>
+      <div class="field"><label>Price (฿)</label><div class="iw"><span class="pre">฿</span><input type="number" id="bip-${item.id}" value="${item.price||''}"></div></div>
+    </div>
+    <div class="field"><label>Category</label><div class="iw"><select id="bic2-${item.id}">${Object.entries(CATS).map(([k,v])=>`<option value="${k}" ${item.category===k?'selected':''}>${v.label}</option>`).join('')}</select></div></div>
+    <div class="type-toggle">
+      <button class="type-btn ${!isRec?'active':''}" onclick="budSetType('${item.id}','onetime',this)">One-time (lasts X months)</button>
+      <button class="type-btn ${isRec?'active':''}" onclick="budSetType('${item.id}','recurring',this)">Recurring reorder</button>
+    </div>
+    <div id="bitbody-${item.id}">${isRec?budRecF(item):budOneF(item)}</div>
+    <button class="if-save" onclick="budSaveItem('${item.id}')">Save</button>
+  </div>`;
+}
+function budOneF(item){return`<div class="r2"><div class="field"><label>Lasts</label><div class="iw"><input type="number" id="bil-${item.id}" value="${item.lifespan||''}" step="0.5" min="0.1"></div></div><div class="field"><label>Unit</label><div class="iw"><select id="bilu-${item.id}"><option value="months" ${(item.lifespanUnit||'months')==='months'?'selected':''}>Months</option><option value="years" ${item.lifespanUnit==='years'?'selected':''}>Years</option><option value="weeks" ${item.lifespanUnit==='weeks'?'selected':''}>Weeks</option></select></div></div></div>`;}
+function budRecF(item){return`<div class="r2"><div class="field"><label>Every</label><div class="iw"><input type="number" id="bif2-${item.id}" value="${item.freq||''}" step="0.5" min="0.1"></div></div><div class="field"><label>Unit</label><div class="iw"><select id="bifu-${item.id}"><option value="months" ${(item.freqUnit||'months')==='months'?'selected':''}>Months</option><option value="weeks" ${item.freqUnit==='weeks'?'selected':''}>Weeks</option></select></div></div></div>`;}
+
+function budSetType(id,type,btn){
+  btn.closest('.type-toggle').querySelectorAll('.type-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const fi={lifespan:'',lifespanUnit:'months',freq:'',freqUnit:'months',id};
+  document.getElementById('bitbody-'+id).innerHTML=type==='recurring'?budRecF(fi):budOneF(fi);
+}
+
+function budToggleEdit(id){budEditId=budEditId===id?null:id;budRender();}
+
+function budSaveItem(id){
+  const items=budLoad(budMonth);
+  const idx=items.findIndex(i=>i.id===id);if(idx===-1)return;
+  const typeBtn=document.querySelector(`#bif-${id} .type-btn.active`);
+  const type=typeBtn?.textContent.includes('Recurring')?'recurring':'onetime';
+  items[idx]={...items[idx],name:document.getElementById('bin-'+id)?.value||'',price:parseFloat(document.getElementById('bip-'+id)?.value)||0,category:document.getElementById('bic2-'+id)?.value||'other',type,lifespan:parseFloat(document.getElementById('bil-'+id)?.value)||undefined,lifespanUnit:document.getElementById('bilu-'+id)?.value||'months',freq:parseFloat(document.getElementById('bif2-'+id)?.value)||undefined,freqUnit:document.getElementById('bifu-'+id)?.value||'months'};
+  budSave(budMonth,items);budEditId=null;budRender();
+}
+
+function budAdd(){
+  const items=budLoad(budMonth);
+  const id='b'+Date.now();
+  items.push({id,name:'',category:budFilter_!=='all'?budFilter_:'skincare',price:'',type:'onetime',lifespan:'',lifespanUnit:'months',freq:'',freqUnit:'months'});
+  budSave(budMonth,items);budEditId=id;budRender();
+  setTimeout(()=>{const el=document.getElementById('bic-'+id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});const ni=document.getElementById('bin-'+id);if(ni)ni.focus();},100);
+}
+
+function budDel(id){let it=budLoad(budMonth);it=it.filter(i=>i.id!==id);budSave(budMonth,it);if(budEditId===id)budEditId=null;budRender();}
+
+function budFilter(cat,btn){
+  budFilter_=cat;
+  document.querySelectorAll('.cat-pill').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  budRenderItems();
+}
+
+function exportBudget(){
+  const items=budLoad(budMonth);
+  if(!items.length){alert('Nothing to export.');return;}
+  const rows=[['Name','Category','Price (฿)','Type','Lifespan/Freq','Monthly Cost (฿)']];
+  items.forEach(i=>{const meta=i.type==='recurring'?`Every ${i.freq} ${i.freqUnit}`:`Lasts ${i.lifespan} ${i.lifespanUnit}`;rows.push([i.name,CATS[i.category]?.label||i.category,i.price,i.type,meta,Math.round(budMonthlyCost(i))]);});
+  dlCSV(rows,'budget_'+budMonth);
+}
+
+// ── INIT ──
+document.addEventListener('DOMContentLoaded',()=>{
+  cmpAdd();cmpAdd();
+  budBuildMonths();
+  const sb=localStorage.getItem(budBKey(budMonth))||'';
+  if(sb)document.getElementById('bud-limit').value=sb;
+  budRender();
+});
+</script>
+</body>
+</html>
